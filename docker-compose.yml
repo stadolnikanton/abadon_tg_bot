@@ -1,0 +1,48 @@
+services:
+  bot_db:
+    image: postgres:15-alpine
+    container_name: audio_bot_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+     - ~/postgres_abadon_data:/var/lib/postgresql/data 
+    networks:
+      - bot_network
+
+  minio:
+    image: minio/minio
+    container_name: audio_bot_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - ./minio_data:/data
+    networks:
+      - bot_network
+
+  bot:
+    build: .
+    container_name: audio_bot_container
+    restart: always
+    env_file:
+      - .env
+    environment:
+      # Явно задаем хосты для Python внутри сети Docker
+      DB_HOST: bot_db
+      MINIO_ENDPOINT: minio:9000
+    depends_on:
+      - bot_db
+      - minio
+    networks:
+      - bot_network
+
+networks:
+  bot_network:
+    driver: bridge

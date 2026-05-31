@@ -4,4 +4,12 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "aioboto3>=15.5.0",
+    "aiogram>=3.28.2",
+    "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
+    "minio>=7.2.20",
+    "python-dotenv>=1.2.2",
+    "sqlalchemy>=2.0.50",
+]
